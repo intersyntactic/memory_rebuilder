@@ -57,6 +57,7 @@ final class MemoryRenderings {
   }) => switch (RebuiltMemory.rebuilt(
     firstPersonText: firstPerson,
     sources: memory.sources,
+    rebuiltBy: memory.rebuiltBy,
   )) {
     final rebuilt? => of(
       moment: moment,

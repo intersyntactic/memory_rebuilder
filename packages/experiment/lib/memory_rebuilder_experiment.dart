@@ -11,3 +11,4 @@ export 'src/outside_repo_path.dart';
 export 'src/passage_import.dart';
 export 'src/passages_list.dart';
 export 'src/transcript_line.dart';
+export 'src/voice.dart';

@@ -24,9 +24,15 @@ Future<ProcessResult> runProcessForReal(
   environment: environment,
 );
 
-/// One answer from an isolated instance: the session to resume, its final
-/// text, and the path of every file it asked to read, in order.
-typedef IsolatedTurn = ({String sessionId, String text, List<String> reads});
+/// One answer from an isolated instance: the session to resume, the model
+/// that actually ran, its final text, and the path of every file it asked
+/// to read, in order.
+typedef IsolatedTurn = ({
+  String sessionId,
+  String model,
+  String text,
+  List<String> reads,
+});
 
 /// A Claude Code instance that starts knowing only what it's given: its home
 /// is an empty folder, so no CLAUDE.md, hooks, memory or settings of the
@@ -87,6 +93,7 @@ final class IsolatedClaude {
     final reads = <String>[];
     String? text;
     String? session;
+    String? model;
     for (final line in const LineSplitter().convert(streamJson)) {
       final event = JsonObject.decode(line);
       switch (_EventType.parse(event.stringOrNull('type'))) {
@@ -95,6 +102,8 @@ final class IsolatedClaude {
             if (block.stringOrNull('name') != _readTool) continue;
             reads.add(block.object('input').string('file_path'));
           }
+        case _EventType.system:
+          model ??= event.stringOrNull('model');
         case _EventType.result:
           text = event.stringOrNull('result');
           session = event.string('session_id');
@@ -102,10 +111,10 @@ final class IsolatedClaude {
           break;
       }
     }
-    if (text == null || session == null) {
-      throw IsolatedClaudeFailed('no result in the output');
+    if (text == null || session == null || model == null) {
+      throw IsolatedClaudeFailed('no result or model in the output');
     }
-    return (sessionId: session, text: text, reads: reads);
+    return (sessionId: session, model: model, text: text, reads: reads);
   }
 
   static const _readTool = 'Read';
@@ -121,6 +130,7 @@ final class IsolatedClaudeFailed implements Exception {
 }
 
 enum _EventType {
+  system,
   assistant,
   result;
 

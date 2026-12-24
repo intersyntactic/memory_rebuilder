@@ -9,6 +9,11 @@ void main() {
   final memory = RebuiltMemory.rebuilt(
     firstPersonText: 'I remember the harbour.',
     sources: SourceEntries.of(ObjectId.of(utf8.encode('x'))),
+    rebuiltBy: RebuiltBy.of(
+      model: ModelName.parse('claude-opus-5-5')!,
+      session: SessionId.parse('81e8211b-07c0-4c2a-a86c-67e2c821bf73')!,
+      rebuilder: GitCommit.parse('05f5f24c0ffee05f5f24c0ffee05f5f24c0ffee0')!,
+    ),
   )!;
 
   MemoryRenderings? withNote(String note) =>
