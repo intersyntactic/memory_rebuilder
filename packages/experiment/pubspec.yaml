@@ -12,6 +12,7 @@ environment:
 dependencies:
   checked_json: ^0.7.7
   is_content_id: ^0.2.1
+  is_logbook: ^0.17.4
   is_memory_rebuilder_entries: ^0.1.0
 
 dev_dependencies:
