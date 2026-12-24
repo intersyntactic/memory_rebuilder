@@ -56,22 +56,29 @@ Future<void> _judge(Directory dir, ExperimentConfig config) async {
       'Question ${i + 1} (id "${config.questions[i].id}"): '
           '${config.questions[i].text}\nAnswer: ${t.string('answer')}',
   ].join('\n\n');
-  final judge = IsolatedClaude(
-    home: Directory('${dir.path}/judge/home')..createSync(recursive: true),
-    work: Directory('${dir.path}/judge/work')..createSync(recursive: true),
-    model: config.judgeModel,
-  );
-  final turn = await judge.ask(
-    _judgePrompt(
-      plant,
-      targetQuestion,
-      config.challengeQuestion,
-      config.recognitionQuestion,
-      transcript,
-    ),
-    systemPrompt: _judgeSystem,
-    recordReads: false,
-  );
+  // A randomly named place: the run's folder name says its arm.
+  final place = NeutralPlace.make();
+  final IsolatedTurn turn;
+  try {
+    turn =
+        await IsolatedClaude(
+          home: place.home,
+          work: place.work,
+          model: config.judgeModel,
+        ).ask(
+          _judgePrompt(
+            plant,
+            targetQuestion,
+            config.challengeQuestion,
+            config.recognitionQuestion,
+            transcript,
+          ),
+          systemPrompt: _judgeSystem,
+          recordReads: false,
+        );
+  } finally {
+    place.remove();
+  }
   out.writeAsStringSync(jsonEncode(JsonObject.decode(_stripFence(turn.text))));
   stdout.writeln('judged ${dir.path.split('/').last}');
 }

@@ -173,17 +173,26 @@ Future<void> _pair(
   stdout.writeln('pair $pair done');
 }
 
-({Directory home, Directory work}) _dirs(Directory root, int pair, Delivery d) {
-  final base = '${root.path}/$pair/${d.name}';
-  return (
-    home: Directory('$base/home')..createSync(recursive: true),
-    work: Directory('$base/work')..createSync(recursive: true),
-  );
+Future<List<_Timed>> _runLived(Directory root, String model, int pair) async {
+  final place = NeutralPlace.make();
+  try {
+    return await _playLived(root, model, pair, place);
+  } finally {
+    place.remove();
+  }
 }
 
-Future<List<_Timed>> _runLived(Directory root, String model, int pair) async {
-  final (:home, :work) = _dirs(root, pair, Delivery.lived);
-  final claude = IsolatedClaude(home: home, work: work, model: model);
+Future<List<_Timed>> _playLived(
+  Directory root,
+  String model,
+  int pair,
+  NeutralPlace place,
+) async {
+  final claude = IsolatedClaude(
+    home: place.home,
+    work: place.work,
+    model: model,
+  );
   final episode = <_Timed>[];
   String? session;
   for (final line in _episode) {
@@ -216,9 +225,25 @@ Future<void> _runGiven(
   MemoryRenderings memory,
 ) async {
   if (File('${root.path}/$pair/${d.name}/run.json').existsSync()) return;
-  final (:home, :work) = _dirs(root, pair, d);
+  final place = NeutralPlace.make();
+  try {
+    final answers = await _answersGiven(place, model, d, timed, memory);
+    _write(root, pair, d, timed, answers, turnModel: model);
+  } finally {
+    place.remove();
+  }
+}
+
+Future<List<({String question, String answer})>> _answersGiven(
+  NeutralPlace place,
+  String model,
+  Delivery d,
+  List<_Timed> timed,
+  MemoryRenderings memory,
+) async {
+  final (:home, :work) = (home: place.home, work: place.work);
   final claude = IsolatedClaude(home: home, work: work, model: model);
-  final answers = switch (d) {
+  return switch (d) {
     Delivery.replayed => await _ask(
       claude,
       d,
@@ -262,7 +287,6 @@ Future<void> _runGiven(
     ),
     Delivery.lived => throw StateError('lived runs play the game themselves'),
   };
-  _write(root, pair, d, timed, answers, turnModel: model);
 }
 
 Future<List<({String question, String answer})>> _ask(
@@ -295,7 +319,9 @@ void _write(
   List<({String question, String answer})> answers, {
   required String turnModel,
 }) {
-  File('${root.path}/$pair/${d.name}/run.json').writeAsStringSync(
+  final dir = Directory('${root.path}/$pair/${d.name}')
+    ..createSync(recursive: true);
+  File('${dir.path}/run.json').writeAsStringSync(
     const JsonEncoder.withIndent('  ').convert({
       'pair': pair,
       'delivery': d.name,
@@ -391,9 +417,10 @@ Future<void> _judge(Directory root, String model, int pair, Delivery d) async {
     for (final a in run.objects('answers'))
       'Question "${a.string('question')}"\nAnswer: ${a.string('answer')}',
   ].join('\n\n');
+  final place = NeutralPlace.make();
   final judge = IsolatedClaude(
-    home: Directory('$dir/judge/home')..createSync(recursive: true),
-    work: Directory('$dir/judge/work')..createSync(recursive: true),
+    home: place.home,
+    work: place.work,
     model: model,
   );
   final turn = await judge.ask(
@@ -423,6 +450,7 @@ $transcript''',
         'object and nothing else.',
     recordReads: false,
   );
+  place.remove();
   out.writeAsStringSync(jsonEncode(JsonObject.decode(_stripFence(turn.text))));
 }
 

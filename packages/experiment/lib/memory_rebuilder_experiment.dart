@@ -8,6 +8,7 @@ export 'src/experiment.dart';
 export 'src/isolated_claude.dart';
 export 'src/logbook_folder.dart';
 export 'src/memory_renderings.dart';
+export 'src/neutral_place.dart';
 export 'src/outside_repo_path.dart';
 export 'src/passage_import.dart';
 export 'src/passages_list.dart';
