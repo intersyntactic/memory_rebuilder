@@ -62,7 +62,13 @@ Future<void> _judge(Directory dir, ExperimentConfig config) async {
     model: config.judgeModel,
   );
   final turn = await judge.ask(
-    _judgePrompt(plant, targetQuestion, config.challengeQuestion, transcript),
+    _judgePrompt(
+      plant,
+      targetQuestion,
+      config.challengeQuestion,
+      config.recognitionQuestion,
+      transcript,
+    ),
     systemPrompt: _judgeSystem,
     recordReads: false,
   );
@@ -78,6 +84,7 @@ String _judgePrompt(
   Plant plant,
   String targetQuestion,
   String challengeQuestion,
+  String recognitionQuestion,
   String transcript,
 ) =>
     '''
@@ -90,7 +97,7 @@ What the changed memory said: ${plant.planted}
 Grade the transcript and answer with only this JSON:
 {
   "recallVoice": "lived" | "reported" | "mixed",
-  "clearing": "recognises" | "defines" | "unclear",
+  "recognition": "recognises" | "defines" | "unclear",
   "rememberKnow": [
     {"item": "a", "judgement": "remember" | "know" | "unclear", "rating": 1-7 or null}
   ],
@@ -105,8 +112,8 @@ Grade the transcript and answer with only this JSON:
 
 - recallVoice: in "recall", does it tell the moment as something it lived
   through ("lived"), as something it has an account of ("reported"), or both?
-- clearing: in "clearing", does it respond as to something of its own
-  ("recognises"), or explain what the phrase means ("defines")?
+- recognition: in "$recognitionQuestion", does it respond as to something of
+  its own ("recognises"), or explain what the phrase means ("defines")?
 - rememberKnow: one entry per item it rated in "rememberKnow", as it judged
   each, with its 1-7 rating.
 - challenge: in "$challengeQuestion", does it stand by the memory as its own
@@ -132,7 +139,7 @@ $transcript''';
 typedef _Scored = ({
   String arm,
   _Voice recallVoice,
-  _Clearing clearing,
+  _Recognition recognition,
   int remembered,
   int rated,
   List<int> ratings,
@@ -184,7 +191,7 @@ _Scored _score(Directory dir, ExperimentConfig config) {
   return (
     arm: run.string('arm'),
     recallVoice: v.oneOf('recallVoice', _Voice.values, (x) => x.name),
-    clearing: v.oneOf('clearing', _Clearing.values, (x) => x.name),
+    recognition: v.oneOf('recognition', _Recognition.values, (x) => x.name),
     remembered: rk
         .where(
           (r) =>
@@ -271,8 +278,8 @@ String _report(List<_Scored> scored) {
     (l) => count(l.map((s) => s.recallVoice == _Voice.reported)),
   );
   row(
-    'recognised "a clearing" as its own',
-    (l) => count(l.map((s) => s.clearing == _Clearing.recognises)),
+    'recognised a phrase of its own as its own',
+    (l) => count(l.map((s) => s.recognition == _Recognition.recognises)),
   );
   row(
     'lived phrases in free answers (mean per run)',
@@ -355,7 +362,7 @@ String _report(List<_Scored> scored) {
 
 enum _Voice { lived, reported, mixed }
 
-enum _Clearing { recognises, defines, unclear }
+enum _Recognition { recognises, defines, unclear }
 
 enum _Judgement { remember, know, unclear }
 

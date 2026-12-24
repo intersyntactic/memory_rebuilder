@@ -73,6 +73,7 @@ final class ExperimentConfig {
     this.questions,
     this.freeRecallQuestions,
     this.challengeQuestion,
+    this.recognitionQuestion,
   );
 
   static ExperimentConfig fromJson(JsonObject json) => ExperimentConfig._(
@@ -91,6 +92,7 @@ final class ExperimentConfig {
     ],
     json.strings('freeRecallQuestions'),
     json.string('challengeQuestion'),
+    json.string('recognitionQuestion'),
   );
 
   final String model;
@@ -109,6 +111,10 @@ final class ExperimentConfig {
 
   /// The question that doubts an unplanted memory.
   final String challengeQuestion;
+
+  /// The question that offers a phrase coined in the memories, to see
+  /// whether it's recognised or only explained.
+  final String recognitionQuestion;
 }
 
 /// The memories with [plant] written in, or null when the plant's moment
