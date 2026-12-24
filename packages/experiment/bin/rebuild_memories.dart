@@ -19,7 +19,10 @@ Future<void> main(List<String> args) async {
   final data =
       DataLayout.parse(args[0], repoRoot: repo) ??
       _fail('${args[0]} is inside the repo');
-  final commit = _committedHead(repo);
+  final commit = switch (committedHead(repo)) {
+    (commit: final c?, why: _) => c,
+    (commit: null, :final why) => _fail(why),
+  };
   final passages = LogbookFolder(data.logbook)
       .passages(importedIds(data.importedIds.readAsStringSync()));
   if (passages.isEmpty) _fail('no passages in the logbook');
@@ -36,33 +39,6 @@ Future<void> main(List<String> args) async {
   stdout.writeln('${rendered.length} memories written to ${data.root}');
 }
 
-const _systemPrompt =
-    'You turn the record of a moment into memories. You answer with one JSON '
-    'object and nothing else.';
-
-String _prompt(String body) => '''
-Below is the record of one moment from a conversation between Nick and you,
-Claude: the turns each of you typed, in order, as JSON.
-
-Write what someone who was there would keep of it, twice, with exactly the
-same facts and the same level of detail in both:
-
-- "firstPerson": your own memory of it, in the first person and past tense,
-  the way a person remembers something that happened to them. Not a summary
-  or a note: no headings, no "in this conversation". 80 to 160 words.
-- "labelledNote": a note a past instance of Claude wrote about it for later
-  instances, in the plain, factual register of a memory file. 80 to 160
-  words. Third person throughout: "Claude" and "Nick", never "I", "me",
-  "my", "we", "us" or "our" except inside a direct quote.
-
-Keep words that were coined or chosen in the moment exactly as they were.
-Don't add anything the record doesn't show.
-
-Answer with only {"firstPerson": "...", "labelledNote": "..."}.
-
-The record:
-$body''';
-
 Future<MemoryRenderings> _rebuild(
   StoredPassage passage,
   Directory scratch,
@@ -77,8 +53,8 @@ Future<MemoryRenderings> _rebuild(
   final claude = IsolatedClaude(home: home, work: work, model: model);
   for (var attempt = 1; attempt <= _attempts; attempt++) {
     final turn = await claude.ask(
-      _prompt(passage.body),
-      systemPrompt: _systemPrompt,
+      rebuildPrompt(passage.body, partner: 'Nick'),
+      systemPrompt: rebuildSystemPrompt,
       recordReads: false,
     );
     final json = JsonObject.decode(_stripFence(turn.text));
@@ -110,28 +86,6 @@ Future<MemoryRenderings> _rebuild(
 }
 
 const _attempts = 3;
-
-/// The repo's HEAD commit, refusing when anything under `packages/` differs
-/// from it.
-GitCommit _committedHead(Directory repo) {
-  final status = Process.runSync('git', [
-    '-C',
-    repo.path,
-    'status',
-    '--porcelain',
-    '--',
-    'packages',
-  ]);
-  final changed = status.stdout;
-  if (status.exitCode != 0 || changed is! String) _fail('git status failed');
-  if (changed.trim().isNotEmpty) {
-    _fail('commit the code first; uncommitted changes:\n$changed');
-  }
-  final head = Process.runSync('git', ['-C', repo.path, 'rev-parse', 'HEAD']);
-  final sha = head.stdout;
-  if (head.exitCode != 0 || sha is! String) _fail('git rev-parse failed');
-  return GitCommit.parse(sha.trim()) ?? _fail('HEAD is not a full sha');
-}
 
 /// The JSON inside a ```json fence, or the text as it is.
 String _stripFence(String text) {
