@@ -1,0 +1,13 @@
+name: memory_rebuilder_workspace
+publish_to: none
+
+environment:
+  sdk: ^3.14.0
+
+workspace:
+  - packages/entries
+  - packages/experiment
+  - packages/service
+
+dev_dependencies:
+  lints: ^6.1.0

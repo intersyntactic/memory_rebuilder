@@ -1,0 +1,6 @@
+.dart_tool/
+build/
+# Logbooks, imported passages and experiment runs live outside the repo;
+# this catches any copied in by mistake.
+data/
+BRIEF.md

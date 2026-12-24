@@ -1,0 +1,17 @@
+name: is_memory_rebuilder_service
+description: >-
+  Rebuilds first-person memories from finished conversations in a logbook.
+version: 0.0.1
+publish_to: none
+repository: https://github.com/intersyntactic/memory_rebuilder/tree/main/packages/service
+
+resolution: workspace
+
+environment:
+  sdk: ^3.14.0
+
+dependencies:
+  is_memory_rebuilder_entries: ^0.1.0
+
+dev_dependencies:
+  lints: ^6.1.0

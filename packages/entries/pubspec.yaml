@@ -1,0 +1,19 @@
+name: is_memory_rebuilder_entries
+description: >-
+  The memory entry the memory rebuilder writes: a first-person memory and the
+  content ids of the logbook entries it was rebuilt from, never fewer than one.
+version: 0.1.0
+repository: https://github.com/intersyntactic/memory_rebuilder/tree/main/packages/entries
+
+resolution: workspace
+
+environment:
+  sdk: ^3.14.0
+
+dependencies:
+  checked_json: ^0.7.7
+  is_content_id: ^0.2.1
+
+dev_dependencies:
+  lints: ^6.1.0
+  test: ^1.33.0

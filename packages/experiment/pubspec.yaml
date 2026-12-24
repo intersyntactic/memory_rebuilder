@@ -1,0 +1,19 @@
+name: memory_rebuilder_experiment
+description: >-
+  Imports chosen transcript passages into a logbook and runs the labelled
+  notes against felt memories experiment.
+publish_to: none
+
+resolution: workspace
+
+environment:
+  sdk: ^3.14.0
+
+dependencies:
+  checked_json: ^0.7.7
+  is_content_id: ^0.2.1
+  is_memory_rebuilder_entries: ^0.1.0
+
+dev_dependencies:
+  lints: ^6.1.0
+  test: ^1.33.0
