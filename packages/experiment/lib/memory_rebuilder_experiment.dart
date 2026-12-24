@@ -2,6 +2,12 @@
 /// notes against felt memories experiment.
 library;
 
+export 'src/data_layout.dart';
+export 'src/experiment.dart';
+export 'src/isolated_claude.dart';
+export 'src/logbook_folder.dart';
+export 'src/memory_renderings.dart';
+export 'src/outside_repo_path.dart';
 export 'src/passage_import.dart';
 export 'src/passages_list.dart';
 export 'src/transcript_line.dart';

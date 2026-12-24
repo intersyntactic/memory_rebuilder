@@ -31,7 +31,7 @@ void expectDropped(String jsonLine) =>
 void main() {
   group('keeps', () {
     test('text a person typed', () {
-      expectKept(user('a clearing'), Speaker.person, 'a clearing');
+      expectKept(user('a harbour'), Speaker.person, 'a harbour');
     });
 
     test('a person line made of text blocks', () {

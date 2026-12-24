@@ -34,7 +34,7 @@ void main() {
 
     test('round-trips through json', () {
       final memory = RebuiltMemory.rebuilt(
-        firstPersonText: 'I remember the clearing.',
+        firstPersonText: 'I remember the harbour.',
         sources: SourceEntries.of(a, [b]),
       )!;
       final back = RebuiltMemory.parse(memory.toJson())!;
