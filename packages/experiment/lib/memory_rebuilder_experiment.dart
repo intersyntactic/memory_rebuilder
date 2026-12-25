@@ -5,6 +5,7 @@ library;
 export 'src/committed_head.dart';
 export 'src/data_layout.dart';
 export 'src/experiment.dart';
+export 'src/human_time.dart';
 export 'src/isolated_claude.dart';
 export 'src/logbook_folder.dart';
 export 'src/memory_renderings.dart';

@@ -26,13 +26,17 @@ sealed class TranscriptLine {
     }
     if (json.booleanOrNull('isMeta') ?? false) return const DroppedLine();
     if (json.booleanOrNull('isSidechain') ?? false) return const DroppedLine();
+    final at = switch (json.stringOrNull('timestamp')) {
+      final t? => DateTime.tryParse(t),
+      null => null,
+    };
     final message = json.objectOrNull('message');
     if (message == null) return const DroppedLine();
     final content = message.valueOrNull('content');
     if (content == null) return const DroppedLine();
     return switch (_LineType.parse(json.stringOrNull('type'))) {
-      _LineType.user => _typed(content),
-      _LineType.assistant => _replied(content),
+      _LineType.user => _typed(content, at),
+      _LineType.assistant => _replied(content, at),
       null => const DroppedLine(),
     };
   }
@@ -40,7 +44,7 @@ sealed class TranscriptLine {
   /// A person's line is kept only when all of it is text and none of that
   /// text is a wrapper (it starts with `<`). A tool result anywhere in it
   /// drops the whole line.
-  static TranscriptLine _typed(JsonValue content) {
+  static TranscriptLine _typed(JsonValue content, DateTime? at) {
     final texts = switch (content) {
       JsonString(:final value) => [value],
       JsonList() => _allTextBlocks(content),
@@ -50,16 +54,16 @@ sealed class TranscriptLine {
     if (texts.any((t) => t.trimLeft().startsWith('<'))) {
       return const DroppedLine();
     }
-    return KeptLine(Speaker.person, texts.join('\n\n'));
+    return KeptLine(Speaker.person, texts.join('\n\n'), at);
   }
 
   /// An assistant's line keeps its text blocks; thinking and tool calls are
   /// left out.
-  static TranscriptLine _replied(JsonValue content) {
+  static TranscriptLine _replied(JsonValue content, DateTime? at) {
     if (content is! JsonList) return const DroppedLine();
     final texts = [for (final block in content) ?_textOf(block)];
     if (texts.isEmpty) return const DroppedLine();
-    return KeptLine(Speaker.claude, texts.join('\n\n'));
+    return KeptLine(Speaker.claude, texts.join('\n\n'), at);
   }
 
   /// The text of every block, or null if any block isn't text.
@@ -85,10 +89,13 @@ sealed class TranscriptLine {
 
 /// A line the import keeps.
 final class KeptLine extends TranscriptLine {
-  const KeptLine(this.speaker, this.text);
+  const KeptLine(this.speaker, this.text, [this.at]);
 
   final Speaker speaker;
   final String text;
+
+  /// When the line was written, if the transcript says.
+  final DateTime? at;
 }
 
 /// A line the import leaves out.

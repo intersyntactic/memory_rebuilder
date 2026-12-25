@@ -68,8 +68,14 @@ List<ImportedEntry> importEntries(
         if (TranscriptLine.read(transcriptLines[n - 1]) case KeptLine(
           :final speaker,
           :final text,
+          :final at,
         ))
-          {'line': n, 'speaker': speaker.name, 'text': text},
+          {
+            'line': n,
+            'speaker': speaker.name,
+            'text': text,
+            if (at != null) 'at': at.toUtc().toIso8601String(),
+          },
     ];
     entries.add(
       ImportedEntry._(

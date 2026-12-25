@@ -34,6 +34,24 @@ void main() {
       expectKept(user('a harbour'), Speaker.person, 'a harbour');
     });
 
+    test('the time a line was written', () {
+      final read = TranscriptLine.read(
+        line({
+          'type': 'user',
+          'timestamp': '2026-12-23T08:15:00.000Z',
+          'message': {'content': 'a harbour'},
+        }),
+      );
+      expect(
+        read,
+        isA<KeptLine>().having(
+          (k) => k.at,
+          'at',
+          DateTime.utc(2026, 12, 23, 8, 15),
+        ),
+      );
+    });
+
     test('a person line made of text blocks', () {
       expectKept(
         user([

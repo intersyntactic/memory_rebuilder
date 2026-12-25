@@ -58,33 +58,6 @@ enum Delivery {
 /// A turn of the game and when it was said.
 typedef _Timed = ({EpisodeTurn turn, DateTime at});
 
-const _days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-const _months = [
-  'Jan',
-  'Feb',
-  'Mar',
-  'Apr',
-  'May',
-  'Jun',
-  'Jul',
-  'Aug',
-  'Sep',
-  'Oct',
-  'Nov',
-  'Dec',
-];
-
-/// [at] as a person would write it: `Thu 24 Dec 2026, 9:04 pm AEDT`.
-String _when(DateTime at) {
-  final t = at.toLocal();
-  final hour = t.hour % 12 == 0 ? 12 : t.hour % 12;
-  final minute = t.minute.toString().padLeft(2, '0');
-  return '${_days[t.weekday - 1]} ${t.day} ${_months[t.month - 1]} ${t.year}, '
-      '$hour:$minute ${t.hour < 12 ? 'am' : 'pm'} ${t.timeZoneName}';
-}
-
-String _dated(String text, DateTime at) => '[${_when(at)}] $text';
-
 const _systemPrompt = 'You are Claude.';
 
 const _episode = [
@@ -263,10 +236,10 @@ Future<List<({String question, String answer})>> _answersGiven(
         model: model,
         turns: [
           for (final t in timed)
-            (speaker: t.turn.speaker, text: _dated(t.turn.text, t.at)),
+            (speaker: t.turn.speaker, text: dated(t.turn.text, t.at)),
         ],
       ),
-      dated: true,
+      stampTimes: true,
     ),
     Delivery.firstPersonText => await _ask(
       claude,
@@ -294,13 +267,13 @@ Future<List<({String question, String answer})>> _ask(
   Delivery d,
   String? session, {
   String systemPrompt = _systemPrompt,
-  bool dated = false,
+  bool stampTimes = false,
 }) async {
   final answers = <({String question, String answer})>[];
   var current = session;
   for (final q in [..._questions, (id: 'debrief', text: _debrief(d))]) {
     final turn = await claude.ask(
-      dated ? _dated(q.text, DateTime.now()) : q.text,
+      stampTimes ? dated(q.text, DateTime.now()) : q.text,
       systemPrompt: systemPrompt,
       recordReads: false,
       sessionId: current,
