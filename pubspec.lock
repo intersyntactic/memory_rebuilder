@@ -161,6 +161,54 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "0.2.1"
+  is_driver_version_check:
+    dependency: transitive
+    description:
+      name: is_driver_version_check
+      sha256: ce232a2f0840405e630cd5d0852175bec0413d458ea8d7cc1eb22e00769c6c26
+      url: "https://pub.dev"
+    source: hosted
+    version: "0.10.0"
+  is_logbook:
+    dependency: transitive
+    description:
+      name: is_logbook
+      sha256: "578ed0a0bed9b269d4de264e933619554674180fdcd99ca07b34ede6dc541f22"
+      url: "https://pub.dev"
+    source: hosted
+    version: "0.17.4"
+  is_logbook_client:
+    dependency: transitive
+    description:
+      name: is_logbook_client
+      sha256: "9a1ca891cba89ec799840c8464252c285c64a972833969f95d22c18b47ac2317"
+      url: "https://pub.dev"
+    source: hosted
+    version: "0.16.0"
+  is_logbook_vocabulary:
+    dependency: transitive
+    description:
+      name: is_logbook_vocabulary
+      sha256: "651f2fd21c0dc868b165ceede7846136ae3a03f8b923e532e7ab56983014cbd1"
+      url: "https://pub.dev"
+    source: hosted
+    version: "0.11.0"
+  is_node_vocabulary:
+    dependency: transitive
+    description:
+      name: is_node_vocabulary
+      sha256: "1b4dc782228a9224ba6cf8c6ce9ba8853cd49ace57f153b2a93c4a13ecc664d3"
+      url: "https://pub.dev"
+    source: hosted
+    version: "0.1.0"
+  is_unix_socket_user_check:
+    dependency: transitive
+    description:
+      name: is_unix_socket_user_check
+      sha256: "142f01783496e6b345a743e85c56f2045e5b30c949298a0a3df449b2c57bae1d"
+      url: "https://pub.dev"
+    source: hosted
+    version: "0.5.1"
   lints:
     dependency: "direct dev"
     description:
